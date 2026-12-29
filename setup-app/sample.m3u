@@ -1,0 +1,15 @@
+#EXTM3U url-tvg="http://line.example.com:8080/xmltv.php?username=user&password=pass"
+#EXTINF:-1 tvg-id="kdka.example.tv" tvg-logo="http://img.example.com/kdka.png" group-title="Locals",KDKA Pittsburgh
+http://line.example.com:8080/live/user/pass/101.ts
+#EXTINF:-1 tvg-id="wtae.example.tv" tvg-logo="" group-title="Locals",WTAE Pittsburgh
+http://line.example.com:8080/live/user/pass/102.ts
+#EXTINF:-1 tvg-id="" tvg-logo="" group-title="News",World News Now
+http://line.example.com:8080/live/user/pass/201.ts
+#EXTINF:-1 tvg-id="hbo.example.tv" tvg-logo="http://img.example.com/hbo.png" group-title="Movies",HBO East
+http://line.example.com:8080/live/user/pass/301.ts
+#EXTINF:-1 tvg-id="amc.example.tv" tvg-logo="" group-title="Movies",AMC
+http://line.example.com:8080/live/user/pass/302.ts
+#EXTINF:-1 tvg-id="classic.example.tv" tvg-logo="" group-title="Classic TV",Classic Shows
+http://line.example.com:8080/live/user/pass/401.ts
+#EXTINF:-1 tvg-id="western.example.tv" tvg-logo="" group-title="Classic TV",Western Roundup
+http://line.example.com:8080/live/user/pass/402.ts

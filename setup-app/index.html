@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kelly Vision Setup</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 17px;
+         background: #eef2fa; color: #14213d; }
+  header { background: linear-gradient(180deg, #123a8f, #0a2470); color: #fff;
+           padding: 18px 24px; display: flex; align-items: center; gap: 16px; }
+  .kv { width: 52px; height: 52px; border: 3px solid #ffd94d; border-radius: 10px;
+        color: #ffd94d; font-weight: 800; font-size: 24px; display: flex;
+        align-items: center; justify-content: center; }
+  header h1 { margin: 0; font-size: 28px; letter-spacing: 1px; }
+  header h1 .gold { color: #ffd94d; }
+  header p { margin: 2px 0 0; color: #c9d8f8; font-size: 15px; }
+  #summarybar { position: sticky; top: 0; z-index: 5; background: #fff8e1;
+        border-bottom: 2px solid #f5c518; padding: 10px 24px; font-size: 17px;
+        display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  #summarybar .spacer { flex: 1; }
+  #savedNote { color: #1c6b1c; font-size: 15px; font-weight: 600; }
+  #status { margin: 14px 24px 0; padding: 12px 16px; border-radius: 10px;
+        background: #e8eefc; display: none; }
+  #status.ok { background: #e2f4e2; display: block; }
+  #status.err { background: #fbe4e4; display: block; }
+  main { max-width: 1240px; margin: 0 auto; padding: 8px 24px 40px; }
+  .card { background: #fff; border-radius: 14px; padding: 20px 22px; margin-top: 18px;
+          box-shadow: 0 2px 8px rgba(10,36,112,.12); }
+  .card h2 { margin: 0 0 6px; font-size: 22px; color: #0a2470; }
+  .card .hint { color: #4a5a7a; font-size: 15px; margin: 0 0 14px; }
+  label.f { display: block; font-weight: 600; margin: 12px 0 4px; }
+  input[type=text], input[type=password] { width: 100%; padding: 11px 12px; font-size: 17px;
+        border: 2px solid #b9c6e4; border-radius: 8px; }
+  input[type=text]:focus, input[type=password]:focus { border-color: #123a8f; outline: none; }
+  .radio { display: flex; gap: 22px; margin: 6px 0 4px; }
+  .radio label { font-size: 17px; cursor: pointer; }
+  button { font-size: 17px; font-weight: 700; border: none; border-radius: 10px;
+        padding: 12px 22px; cursor: pointer; background: #123a8f; color: #fff; }
+  button:hover { background: #1a49ad; }
+  button.gold { background: #f5c518; color: #14213d; }
+  button.gold:hover { background: #ffd94d; }
+  button.small { padding: 7px 13px; font-size: 15px; }
+  button.ghost { background: #e8eefc; color: #123a8f; }
+  button:disabled { opacity: .5; cursor: default; }
+  .panes { display: flex; gap: 18px; align-items: flex-start; }
+  .pane { flex: 1; min-width: 0; border: 2px solid #e3e9f6; border-radius: 12px;
+        padding: 14px 16px; }
+  .pane h3 { margin: 0 0 4px; color: #0a2470; font-size: 19px; }
+  .pane .phint { color: #4a5a7a; font-size: 14px; margin: 0 0 10px; }
+  select { width: 100%; padding: 10px; font-size: 16px; border: 2px solid #b9c6e4;
+        border-radius: 8px; margin-bottom: 8px; background: #fff; }
+  .sortrow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .sortrow label { font-weight: 600; font-size: 15px; }
+  .sortrow select { flex: 1; margin-bottom: 0; }
+  .srccat { display: flex; align-items: center; gap: 10px; padding: 9px 6px;
+        border-bottom: 1px solid #e3e9f6; background: #fff; }
+  .srccat .chev { flex: none; width: 22px; text-align: center; cursor: pointer;
+        color: #123a8f; font-weight: 800; user-select: none; -webkit-user-select: none; }
+  .srccat .cname { flex: 1; font-weight: 600; cursor: pointer; min-width: 0; }
+  .srccat .ccount { color: #4a5a7a; font-size: 14px; flex: none; }
+  .srccat .addall { flex: none; }
+  .srcchans { padding-left: 18px; border-bottom: 1px solid #e3e9f6; }
+  .srcrow { display: flex; align-items: center; gap: 10px; padding: 7px 6px;
+        border-bottom: 1px solid #eef2fa; }
+  .srcrow:last-child { border-bottom: none; }
+  .srcrow input[type=checkbox] { width: 22px; height: 22px; flex: none; }
+  .srcrow .sname { flex: 1; }
+  .srcrow.inlist .sname { font-weight: 700; }
+  .pickrow { display: flex; align-items: center; gap: 10px; padding: 8px 6px;
+        border-bottom: 1px solid #eef2fa; background: #fff; }
+  .pickrow .pnum { flex: none; min-width: 42px; text-align: center; font-weight: 800;
+        color: #0a2470; background: #fff3bf; border-radius: 8px; padding: 3px 4px; }
+  .pickrow .pname { flex: 1; }
+  .pickrow .pcat { color: #8a97b3; font-size: 13px; display: block; }
+  .grip { flex: none; cursor: grab; color: #8a97b3; font-size: 20px; line-height: 1;
+        padding: 4px 6px; user-select: none; -webkit-user-select: none; }
+  .grip:active { cursor: grabbing; }
+  .dragging { opacity: .45; }
+  .drop-before { box-shadow: inset 0 3px 0 0 #f5c518; }
+  .drop-after { box-shadow: inset 0 -3px 0 0 #f5c518; }
+  .rmbtn { flex: none; background: #fbe4e4; color: #a11; padding: 5px 11px;
+        font-size: 15px; border-radius: 8px; }
+  .rmbtn:hover { background: #f6cfcf; }
+  .showall { margin: 8px 6px; }
+  .tvrow { display: flex; align-items: center; gap: 10px; padding: 10px 8px;
+        border-bottom: 1px solid #e3e9f6; flex-wrap: wrap; }
+  .tvrow input.tvname { width: 180px; }
+  .tvrow input.tvip { width: 160px; }
+  .tvrow input.tvcode { width: 110px; text-align: center; letter-spacing: 2px; }
+  .tvresult { font-size: 15px; flex-basis: 100%; }
+  .tvresult.ok { color: #1c6b1c; }
+  .tvresult.err { color: #a11; }
+  .rowline { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+  .rowline > div { flex: 1; min-width: 180px; }
+  footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 30px; color: #4a5a7a; font-size: 14px; }
+  .empty { color: #4a5a7a; font-style: italic; padding: 10px 8px; }
+  .clearbtn { margin-left: 6px; vertical-align: 2px; }
+  button.armed { background: #a11; color: #fff; }
+  button.armed:hover { background: #c22424; }
+  .orderrow { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
+  .orderrow span { font-weight: 600; font-size: 15px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="kv">KV</div>
+  <div>
+    <h1>KELLY <span class="gold">VISION</span> SETUP</h1>
+    <p>Set up Kelly's TV guide from this PC — then send it to her TVs.</p>
+  </div>
+</header>
+
+<div id="summarybar"><span>Kelly's list: <b id="sumMain">0 channels</b>
+  &nbsp;•&nbsp; 24/7 list: <b id="sum247">0 categories, 0 channels</b></span>
+  <span class="spacer"></span><span id="savedNote"></span>
+  <button class="gold" id="saveBtn">Save</button></div>
+<div id="status"></div>
+
+<main>
+  <!-- 1. SERVICE -->
+  <div class="card">
+    <h2>1. Your Service</h2>
+    <p class="hint">The login your TV service gave you. You type it once — this app remembers it.</p>
+    <div class="radio">
+      <label><input type="radio" name="svctype" value="xtream" id="svcXtream"> Xtream service</label>
+      <label><input type="radio" name="svctype" value="m3u" id="svcM3u"> Playlist link (M3U)</label>
+    </div>
+    <div id="xtreamFields">
+      <label class="f" for="host">Service host</label>
+      <input type="text" id="host" placeholder="line.example.com:8080" autocomplete="off">
+      <label class="f" for="username">Username</label>
+      <input type="text" id="username" autocomplete="off">
+      <label class="f" for="password">Password</label>
+      <input type="password" id="password" autocomplete="off">
+      <label style="font-weight:400"><input type="checkbox" id="showpw"> Show password</label>
+    </div>
+    <div id="m3uFields" style="display:none">
+      <label class="f" for="m3uurl">Playlist link</label>
+      <input type="text" id="m3uurl" placeholder="http://…/playlist.m3u" autocomplete="off">
+    </div>
+    <p style="margin-top:18px"><button class="gold" id="loadBtn">Load My Channels</button></p>
+  </div>
+
+  <!-- 2. KELLY'S LIST -->
+  <div class="card">
+    <h2>2. Kelly's List</h2>
+    <p class="hint">Both lists below are built the same way. On the left are all your
+      channels, grouped by category — open a category to see its channels, tick the
+      ones you want, or use <b>Add all</b> to take the whole category at once.
+      Ticked channels land in the list on the right.</p>
+    <div class="panes">
+      <div class="pane">
+        <h3>All Channels</h3>
+        <p class="phint">Click a category to open it. Tick a channel to add it to Kelly's list.</p>
+        <input type="text" id="kSearch" placeholder="Type to find a channel or category…" style="margin-bottom:8px">
+        <div class="sortrow"><label for="kSort">Sort</label>
+          <select id="kSort">
+            <option value="playlist">Playlist order</option>
+            <option value="az">A–Z</option>
+          </select></div>
+        <div id="kSrc"></div>
+      </div>
+      <div class="pane">
+        <h3>Kelly's List <span id="kPickCount" style="color:#4a5a7a;font-size:15px;font-weight:400"></span></h3>
+        <p class="phint">Drag the ⋮⋮ handle to reorder — the numbers just follow
+          the order, starting at 1. ✕ takes a channel back out.</p>
+        <div id="kPicks"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 24/7 LIST -->
+  <div class="card">
+    <h2>3. The 24/7 List</h2>
+    <p class="hint">The 24/7 guide works exactly like Kelly's list: open categories on
+      the left, tick channels (or <b>Add all</b>), and they land in the 24/7 list on
+      the right, in the order the TV shows them. A channel picked twice shows up once.</p>
+    <div class="panes">
+      <div class="pane">
+        <h3>All Channels</h3>
+        <p class="phint">Click a category to open it. Tick a channel to add it to the 24/7 list.</p>
+        <input type="text" id="gSearch" placeholder="Type to find a channel or category…" style="margin-bottom:8px">
+        <div class="sortrow"><label for="gSort">Sort</label>
+          <select id="gSort">
+            <option value="playlist">Playlist order</option>
+            <option value="az">A–Z</option>
+          </select></div>
+        <div id="gSrc"></div>
+      </div>
+      <div class="pane">
+        <h3>The 24/7 List <span id="gPickCount" style="color:#4a5a7a;font-size:15px;font-weight:400"></span><button class="ghost small clearbtn" id="gClearAll" type="button">Clear all</button></h3>
+        <p class="orderrow"><span id="gOrderState">Order: A–Z</span><button class="ghost small" id="gOrderBtn" type="button">Use my order</button></p>
+        <p class="phint" id="gOrderHint">The list keeps itself in A–Z order — channels you add file themselves in. ✕ takes a channel back out; Clear all empties the whole list.</p>
+        <div id="gPicks"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. TVs -->
+  <div class="card">
+    <h2>4. Your TVs</h2>
+    <p class="hint">On the TV, open Kelly Vision and <b>long-press the ⓘ button</b> — the TV shows
+      an address and a 6-number code. Type those here. The code changes each time, so type the one
+      on the screen right before you send.</p>
+    <div id="tvList"></div>
+    <div class="rowline" style="margin-top:14px">
+      <div><label class="f" for="newTvName">TV name</label>
+        <input type="text" id="newTvName" placeholder="Game Room"></div>
+      <div><label class="f" for="newTvIp">TV address</label>
+        <input type="text" id="newTvIp" placeholder="192.168.1.50"></div>
+      <div><label class="f" for="newTvCode">Code on the TV</label>
+        <input type="text" id="newTvCode" placeholder="123456" maxlength="7"></div>
+      <button class="gold" id="addTvBtn">Add TV &amp; Send Setup</button>
+    </div>
+    <p style="margin-top:16px"><button id="sendAllBtn">Send Setup to ALL TVs</button>
+      <span class="hint" style="margin-left:8px">Uses the code typed next to each TV above.</span></p>
+  </div>
+</main>
+
+<footer>
+  Your service password is saved only in a file on this PC, next to this app
+  (Kelly-Vision-Setup-settings.json). It is sent only to your TVs and to your service — nowhere else.
+</footer>
+
+<script>
+"use strict";
+let S = null;              // settings, mirrors the Go Settings JSON
+const codes = {};          // transient pairing codes by TV ip (never saved)
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function setStatus(msg, kind) {
+  const el = $("status");
+  el.className = kind || "";
+  el.textContent = msg || "";
+  if (!kind) el.style.display = "none"; else el.style.display = "block";
+}
+
+let saveTimer = null;
+// save() posts the whole settings object. Changes auto-save (debounced)
+// as a safety net; the Save button saves immediately and says so.
+// Resolves true when the settings are safely on disk.
+function save(immediate) {
+  const send = () => fetch("/api/state", {method: "POST",
+    headers: {"Content-Type": "application/json"}, body: JSON.stringify(S)})
+    .then(r => r.json()).then(j => {
+      if (j.error) { setStatus(j.error, "err"); return false; }
+      return true;
+    })
+    .catch(() => false);
+  if (immediate) { clearTimeout(saveTimer); return send(); }
+  $("savedNote").textContent = "";
+  clearTimeout(saveTimer); saveTimer = setTimeout(send, 400);
+  return Promise.resolve(true);
+}
+
+function catsOf() {  // channels grouped: Map category -> [channels], playlist order
+  const m = new Map();
+  for (const ch of (S.catalog || [])) {
+    if (!m.has(ch.category)) m.set(ch.category, []);
+    m.get(ch.category).push(ch);
+  }
+  return m;
+}
+const catName = c => c === "" ? "(No category)" : c;
+function cmpName(a, b) {
+  const x = String(a).toLowerCase(), y = String(b).toLowerCase();
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+
+// Resolve a pick to its catalog channel for display, mirroring the Go
+// resolver: stream id first, then category+key, then key alone.
+function resolvePick(p) {
+  const cat = S.catalog || [];
+  if (p.stream_id) {
+    const hit = cat.find(c => c.stream_id === p.stream_id);
+    if (hit) return hit;
+  }
+  return cat.find(c => c.category === p.category && c.key === p.key) ||
+         cat.find(c => c.key === p.key) || null;
+}
+
+// --- pick-list models ---------------------------------------------------
+// Both builders edit a list of picks ({stream_id, key, category}).
+// They differ only in how membership is judged:
+//  - Kelly's list: a channel is "in" by its stream id, falling back
+//    to category+key — the identity the Go side resolves picks by.
+//  - The 24/7 list: a channel is "in" by its channel KEY alone,
+//    because the TV merges the 24/7 guide by key (first occurrence
+//    wins), so the same key picked from two categories is one entry.
+function pickIdOf(ch) {
+  return ch.stream_id ? "s:" + ch.stream_id
+                      : "c:" + ch.category + "\u0000" + ch.key;
+}
+function kellySet() {
+  const set = new Set();
+  for (const p of (S.kelly_picks || [])) {
+    if (p.stream_id) set.add("s:" + p.stream_id);
+    set.add("c:" + p.category + "\u0000" + p.key);
+  }
+  return set;
+}
+function kellyIsIn(ch, set) {
+  set = set || kellySet();
+  return set.has(pickIdOf(ch)) ||
+         set.has("c:" + ch.category + "\u0000" + ch.key);
+}
+function samePick(p, ch) {
+  if (p.stream_id && ch.stream_id) return p.stream_id === ch.stream_id;
+  return p.category === ch.category && p.key === ch.key;
+}
+const kellyModel = {
+  picks() { return S.kelly_picks || (S.kelly_picks = []); },
+  setOf: kellySet,
+  isIn: kellyIsIn,
+  add(ch) {
+    if (kellyIsIn(ch)) return;
+    this.picks().push({stream_id: ch.stream_id || "", key: ch.key,
+                       category: ch.category});
+  },
+  remove(ch) {
+    const arr = this.picks();
+    const i = arr.findIndex(p => samePick(p, ch));
+    if (i >= 0) arr.splice(i, 1);
+  },
+};
+const g247Model = {
+  picks() { return S.guide247_picks || (S.guide247_picks = []); },
+  setOf() {
+    const set = new Set();
+    for (const p of this.picks()) set.add(p.key);
+    return set;
+  },
+  isIn(ch, set) { return (set || this.setOf()).has(ch.key); },
+  add(ch) {
+    if (this.isIn(ch)) return;
+    this.picks().push({stream_id: ch.stream_id || "", key: ch.key,
+                       category: ch.category});
+  },
+  remove(ch) {
+    const arr = this.picks();
+    const i = arr.findIndex(p => p.key === ch.key);
+    if (i >= 0) arr.splice(i, 1);
+  },
+};
+
+// --- drag to reorder ---------------------------------------------------
+// Plain HTML5 drag-and-drop, no libraries. A row only becomes draggable
+// while its ⋮⋮ grip is held, so buttons and checkboxes keep working.
+// wireDrag is called after each render with the container and a
+// callback that receives (from, to) as an insertion in pre-move
+// coordinates; moveItem does the splice.
+let dragCtx = null;
+function moveItem(arr, from, to) {
+  if (from === to) return;
+  const [it] = arr.splice(from, 1);
+  if (to > from) to--;
+  arr.splice(to, 0, it);
+}
+function wireDrag(container, onReorder) {
+  container.querySelectorAll("[data-drag-idx]").forEach(row => {
+    const idx = Number(row.dataset.dragIdx);
+    const grip = row.querySelector(".grip");
+    if (!grip) return;
+    grip.addEventListener("mousedown", () => { row.draggable = true; });
+    row.addEventListener("dragstart", e => {
+      dragCtx = { container, from: idx };
+      row.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      try { e.dataTransfer.setData("text/plain", String(idx)); } catch (_) {}
+    });
+    row.addEventListener("dragend", () => {
+      row.draggable = false;
+      row.classList.remove("dragging");
+      container.querySelectorAll(".drop-before,.drop-after")
+        .forEach(el => el.classList.remove("drop-before", "drop-after"));
+      dragCtx = null;
+    });
+    row.addEventListener("dragover", e => {
+      if (!dragCtx || dragCtx.container !== container) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      const r = row.getBoundingClientRect();
+      const after = (e.clientY - r.top) > r.height / 2;
+      container.querySelectorAll(".drop-before,.drop-after")
+        .forEach(el => { if (el !== row) el.classList.remove("drop-before", "drop-after"); });
+      row.classList.toggle("drop-before", !after);
+      row.classList.toggle("drop-after", after);
+      row.dataset.dropAfter = after ? "1" : "";
+    });
+    row.addEventListener("drop", e => {
+      e.preventDefault();
+      if (!dragCtx || dragCtx.container !== container) return;
+      const from = dragCtx.from;
+      const to = idx + (row.dataset.dropAfter ? 1 : 0);
+      dragCtx = null;
+      onReorder(from, to);
+    });
+  });
+}
+
+// --- the two-pane list builder ------------------------------------------
+// One builder pattern drives both step 2 and step 3:
+//  - left: every category as an expandable row (chevron, name, count,
+//    an Add all button); expanding shows the category's channels with
+//    a checkbox each; a search box filters across category and
+//    channel names; a Sort toggle orders the display (categories AND
+//    channels) by playlist order or A–Z — display only, it never
+//    reorders the built list, and Add all always walks playlist order.
+//  - right: the built list — positional numbers, drag reorder, ✕.
+// An expanded category renders at most SRC_CAP channel rows at
+// first (his categories can hold thousands); a "Show all N
+// channels" button at the end of the category renders the rest in
+// place, and "Show fewer" folds it back to the cap. Collapsing
+// the category resets it to the capped view.
+const SRC_CAP = 300;
+
+function createBuilder(o) {
+  // o = { model, sortKey, emptyText, orderKey?,
+  //       els: {search, sort, src, picks, count, clear?, order?} }
+  // els.clear, when present, is a Clear all button for the built
+  // list — only the 24/7 pane passes one. o.orderKey, when present,
+  // names the settings field holding the built list's order mode
+  // (again only the 24/7 pane): "az" — the default, the list keeps
+  // itself alphabetical by channel name and every change re-sorts —
+  // or "mine" (appends and drag-reorder, like Kelly's list). In
+  // "az" mode the rows render without drag grips; the only way out
+  // is the order switch, so the mode can never flip silently.
+  const model = o.model;
+  const orderAware = !!o.orderKey;
+  function orderMode() { return S[o.orderKey] === "mine" ? "mine" : "az"; }
+  function pickName(p) { const ch = resolvePick(p); return ch ? ch.name : p.key; }
+  function sortPicks() {
+    // Array.prototype.sort is stable: equal names keep their order.
+    model.picks().sort((a, b) => cmpName(pickName(a), pickName(b)));
+  }
+  const st = { expanded: new Set(), showAll: new Set(), rendered: [] };
+  // st.rendered mirrors the source pane's DOM for in-place sync:
+  // {kind:"cat", cat, chans, view, countEl, btn, box} and
+  // {kind:"ch", catEntry, ch, input, row}. st.showAll holds the
+  // categories currently rendered past the cap.
+
+  // Categories with their channels, in this section's display order.
+  function groups() {
+    const byCat = catsOf();
+    const cats = [...byCat.keys()];
+    if (S[o.sortKey] === "az")
+      cats.sort((a, b) => cmpName(catName(a), catName(b)));
+    return cats.map(cat => {
+      let chans = byCat.get(cat);
+      if (S[o.sortKey] === "az")
+        chans = chans.slice().sort((a, b) => cmpName(a.name, b.name));
+      return { cat, chans };
+    });
+  }
+
+  function syncCatEntry(entry, set) {
+    set = set || model.setOf();
+    let n = 0;
+    for (const ch of entry.chans) if (model.isIn(ch, set)) n++;
+    entry.countEl.textContent = entry.chans.length +
+      (entry.chans.length === 1 ? " channel" : " channels") +
+      (n ? " • " + n + " in list" : "");
+    entry.btn.disabled = n === entry.chans.length;
+    entry.btn.textContent = n === entry.chans.length ? "All added ✓" : "Add all";
+  }
+
+  // Re-tick the rendered source rows after the built list changed
+  // somewhere else (a ✕ on the right, an Add all) — no rebuild, so
+  // scroll position, expansion, and the search box keep their state.
+  function syncSrc() {
+    const set = model.setOf();
+    for (const e of st.rendered) {
+      if (e.kind === "ch") {
+        const picked = model.isIn(e.ch, set);
+        e.input.checked = picked;
+        e.row.classList.toggle("inlist", picked);
+      } else {
+        syncCatEntry(e, set);
+      }
+    }
+  }
+
+  // (Re)build one expanded category's channel rows inside its box:
+  // the first SRC_CAP of entry.view (the category's channels after
+  // any search filter), or all of them while the category is in
+  // st.showAll. Rows go in as one HTML string — a category can hold
+  // thousands — and the rendered-row entries syncSrc needs are
+  // picked back up from the DOM. Past the cap, a button offers the
+  // rest ("Show all N channels", N = the filtered count) or folds
+  // back ("Show fewer"). Checkbox changes are handled by the one
+  // delegated listener renderSrc puts on the box.
+  function buildCatRows(entry) {
+    for (let i = st.rendered.length - 1; i >= 0; i--)
+      if (st.rendered[i].kind === "ch" && st.rendered[i].catEntry === entry)
+        st.rendered.splice(i, 1);
+    const set = model.setOf();
+    const view = entry.view;
+    const all = st.showAll.has(entry.cat);
+    const limit = all ? view.length : Math.min(SRC_CAP, view.length);
+    let html = "";
+    for (let i = 0; i < limit; i++) {
+      const picked = model.isIn(view[i], set);
+      html += '<div class="srcrow' + (picked ? " inlist" : "") + '">' +
+        '<input type="checkbox" class="srcchk" data-idx="' + i + '"' +
+        (picked ? " checked" : "") + ">" +
+        '<span class="sname">' + esc(view[i].name) + "</span></div>";
+    }
+    if (view.length > SRC_CAP)
+      html += '<button class="ghost small showall">' +
+        (all ? "Show fewer" : "Show all " + view.length + " channels") +
+        "</button>";
+    entry.box.innerHTML = html;
+    entry.box.querySelectorAll(".srcrow").forEach((row, i) =>
+      st.rendered.push({ kind: "ch", catEntry: entry, ch: view[i],
+                         input: row.querySelector("input"), row }));
+    const btn = entry.box.querySelector(".showall");
+    if (btn) btn.addEventListener("click", () => {
+      if (all) st.showAll.delete(entry.cat); else st.showAll.add(entry.cat);
+      buildCatRows(entry);
+    });
+  }
+
+  function renderSrc() {
+    const el = o.els.src;
+    const y = window.scrollY;
+    el.innerHTML = "";
+    st.rendered = [];
+    if (!S.catalog || S.catalog.length === 0) {
+      el.innerHTML = '<div class="empty">No channels loaded yet — load your channels in step 1 first.</div>';
+      return;
+    }
+    const q = o.els.search.value.trim().toLowerCase();
+    const set = model.setOf();
+    let anyCat = false;
+    for (const g of groups()) {
+      let chans = g.chans;
+      if (q) {
+        // Search matches category names and channel names alike:
+        // a category whose name matches shows all its channels;
+        // otherwise only its matching channels show.
+        chans = catName(g.cat).toLowerCase().includes(q)
+          ? chans
+          : chans.filter(ch => ch.name.toLowerCase().includes(q));
+        if (!chans.length) continue;
+      }
+      anyCat = true;
+      const expanded = q ? true : st.expanded.has(g.cat);
+      const head = document.createElement("div");
+      head.className = "srccat";
+      head.innerHTML =
+        '<span class="chev">' + (expanded ? "▾" : "▸") + '</span>' +
+        '<span class="cname">' + esc(catName(g.cat)) + '</span>' +
+        '<span class="ccount"></span>' +
+        '<button class="ghost small addall"></button>';
+      const entry = { kind: "cat", cat: g.cat, chans: g.chans, view: chans,
+                      countEl: head.querySelector(".ccount"),
+                      btn: head.querySelector(".addall"), box: null };
+      st.rendered.push(entry);
+      syncCatEntry(entry, set);
+      const toggle = () => {
+        if (st.expanded.has(g.cat)) {
+          st.expanded.delete(g.cat);
+          st.showAll.delete(g.cat);  // re-opening starts at the cap again
+        } else st.expanded.add(g.cat);
+        renderSrc();
+      };
+      head.querySelector(".chev").addEventListener("click", toggle);
+      head.querySelector(".cname").addEventListener("click", toggle);
+      entry.btn.addEventListener("click", () => {
+        // Add all walks the category in PLAYLIST order (catsOf is
+        // playlist-ordered): the sort toggle is a finding aid, and
+        // the built list's order must not inherit it.
+        for (const ch of (catsOf().get(g.cat) || [])) model.add(ch);
+        changed(true);
+      });
+      el.appendChild(head);
+      if (!expanded) continue;
+      const box = document.createElement("div");
+      box.className = "srcchans";
+      entry.box = box;
+      // One delegated change listener per category box: the rows
+      // inside are rebuilt by buildCatRows, but the box — and this
+      // listener — lives for the whole render. data-idx points
+      // into entry.view, the list the rows were built from.
+      box.addEventListener("change", ev => {
+        const input = ev.target;
+        if (!input.classList || !input.classList.contains("srcchk")) return;
+        const ch = entry.view[Number(input.dataset.idx)];
+        if (!ch) return;
+        if (input.checked) model.add(ch); else model.remove(ch);
+        changed(true);
+      });
+      el.appendChild(box);
+      buildCatRows(entry);
+    }
+    if (!anyCat)
+      el.innerHTML = '<div class="empty">No channels or categories match that search.</div>';
+    window.scrollTo(0, y);
+  }
+
+  function renderPicks() {
+    const el = o.els.picks;
+    el.innerHTML = "";
+    const picks = model.picks();
+    o.els.count.textContent = picks.length
+      ? "— " + picks.length + (picks.length === 1 ? " channel" : " channels") : "";
+    if (o.els.clear) o.els.clear.disabled = !picks.length;
+    renderOrder();
+    if (!picks.length) {
+      el.innerHTML = '<div class="empty">' + o.emptyText + '</div>';
+      return;
+    }
+    // In A–Z order mode there is nothing to drag — the list sorts
+    // itself — so the rows render without grips.
+    const canDrag = !orderAware || orderMode() === "mine";
+    picks.forEach((p, i) => {
+      const ch = resolvePick(p);
+      const row = document.createElement("div");
+      row.className = "pickrow";
+      row.dataset.dragIdx = i;
+      row.innerHTML =
+        (canDrag ? '<span class="grip" title="Drag to reorder">⋮⋮</span>' : '') +
+        '<span class="pnum">' + (i + 1) + '</span>' +
+        '<span class="pname">' + esc(ch ? ch.name : p.key) +
+        '<span class="pcat">' + esc(catName(ch ? ch.category : p.category)) + '</span></span>' +
+        '<button class="rmbtn" title="Take this channel out">✕</button>';
+      row.querySelector(".rmbtn").addEventListener("click", () => {
+        model.picks().splice(i, 1);
+        changed(true);
+      });
+      el.appendChild(row);
+    });
+    wireDrag(el, (from, to) => {
+      moveItem(model.picks(), from, to);
+      changed(false);
+    });
+  }
+
+  // After the built list changes: save, refresh the right pane and
+  // the summary, and (when membership changed) re-tick the left
+  // pane in place. In A–Z order mode the list re-sorts first, so
+  // every mutation — a tick, an Add all, a ✕, Clear all — lands in
+  // alphabetical place before anything renders or saves.
+  function changed(membership) {
+    disarmClear();
+    if (orderAware && orderMode() === "az") sortPicks();
+    save();
+    renderPicks();
+    if (membership) syncSrc();
+    summary();
+  }
+
+  // The order-mode header (24/7 pane only): a plain state line —
+  // "Order: A–Z" or "Order: mine" — and the one switch between
+  // them. In A–Z mode the switch reads "Use my order" and hands
+  // the current (sorted) order over to manual control; in "mine"
+  // mode it reads "Sort A–Z": one press sorts the list once and
+  // switches back to A–Z mode, which keeps it sorted from there.
+  function renderOrder() {
+    if (!orderAware || !o.els.order) return;
+    const az = orderMode() === "az";
+    o.els.order.state.textContent = az ? "Order: A–Z" : "Order: mine";
+    o.els.order.btn.textContent = az ? "Use my order" : "Sort A–Z";
+    if (o.els.order.hint) o.els.order.hint.textContent = az
+      ? "The list keeps itself in A–Z order — channels you add file themselves in. ✕ takes a channel back out; Clear all empties the whole list."
+      : "Drag the ⋮⋮ handle to put channels in your order. ✕ takes a channel back out; Clear all empties the whole list.";
+  }
+  if (orderAware && o.els.order) {
+    o.els.order.btn.addEventListener("click", () => {
+      if (orderMode() === "az") {
+        S[o.orderKey] = "mine";
+      } else {
+        sortPicks();
+        S[o.orderKey] = "az";
+      }
+      changed(false);
+    });
+  }
+
+  // Clear all (only the 24/7 pane passes a button): two-step, no
+  // modal. The first click arms the button — its label asks "Sure —
+  // clear N channels?" — and a second click while armed empties the
+  // list through the normal changed() path (save, re-render,
+  // re-tick the source pane, summary). The arm lasts ~4 seconds;
+  // any other interaction disarms it: a change through this builder
+  // (changed() calls disarmClear), typing in the search box,
+  // flipping the sort, or a click anywhere else on the page.
+  let clearTimer = null;
+  function disarmClear() {
+    if (!o.els.clear) return;
+    if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
+    o.els.clear.classList.remove("armed");
+    o.els.clear.textContent = "Clear all";
+  }
+  function armClear() {
+    const n = model.picks().length;
+    o.els.clear.classList.add("armed");
+    o.els.clear.textContent = "Sure — clear " + n +
+      (n === 1 ? " channel" : " channels") + "?";
+    clearTimer = setTimeout(disarmClear, 4000);
+  }
+  if (o.els.clear) {
+    o.els.clear.addEventListener("click", () => {
+      if (!model.picks().length) return;
+      if (!o.els.clear.classList.contains("armed")) { armClear(); return; }
+      disarmClear();
+      model.picks().length = 0;
+      changed(true);
+    });
+    document.addEventListener("click", e => {
+      if (e.target !== o.els.clear) disarmClear();
+    });
+  }
+
+  function renderAll() {
+    o.els.sort.value = S[o.sortKey] === "az" ? "az" : "playlist";
+    // The settings arrive sorted from the app (it sorts on load),
+    // but sort here too so the pane can never display an order the
+    // mode doesn't allow.
+    if (orderAware && orderMode() === "az") sortPicks();
+    renderSrc();
+    renderPicks();
+  }
+
+  o.els.search.addEventListener("input", () => { disarmClear(); renderSrc(); });
+  o.els.sort.addEventListener("change", e => {
+    disarmClear();
+    S[o.sortKey] = e.target.value === "az" ? "az" : "playlist";
+    save(); renderSrc();
+  });
+
+  return { renderAll, renderSrc, renderPicks };
+}
+
+const kellyBuilder = createBuilder({
+  model: kellyModel, sortKey: "source_sort",
+  emptyText: "Nothing picked yet — tick channels on the left and they'll show up here.",
+  els: { search: $("kSearch"), sort: $("kSort"), src: $("kSrc"),
+         picks: $("kPicks"), count: $("kPickCount") },
+});
+const g247Builder = createBuilder({
+  model: g247Model, sortKey: "guide247_sort", orderKey: "guide247_order_mode",
+  emptyText: "Nothing in the 24/7 list yet — tick channels on the left and they'll show up here.",
+  els: { search: $("gSearch"), sort: $("gSort"), src: $("gSrc"),
+         picks: $("gPicks"), count: $("gPickCount"), clear: $("gClearAll"),
+         order: { state: $("gOrderState"), btn: $("gOrderBtn"), hint: $("gOrderHint") } },
+});
+
+function summary() {
+  let mch = 0;
+  for (const p of (S.kelly_picks || [])) if (resolvePick(p)) mch++;
+  let gch = 0;
+  const gcats = new Set();
+  for (const p of (S.guide247_picks || [])) {
+    const ch = resolvePick(p);
+    if (ch) { gch++; gcats.add(ch.category); }
+  }
+  $("sumMain").textContent = mch + (mch === 1 ? " channel" : " channels");
+  $("sum247").textContent = gcats.size + (gcats.size === 1 ? " category, " : " categories, ") +
+    gch + (gch === 1 ? " channel" : " channels");
+}
+
+function renderTVs() {
+  const el = $("tvList");
+  el.innerHTML = "";
+  if (!S.tvs.length) {
+    el.innerHTML = '<div class="empty">No TVs added yet — add your first one below.</div>';
+    return;
+  }
+  S.tvs.forEach((tv, i) => {
+    const row = document.createElement("div");
+    row.className = "tvrow";
+    row.innerHTML =
+      '<input class="tvname" type="text" value="' + esc(tv.name) + '">' +
+      '<input class="tvip" type="text" value="' + esc(tv.ip) + '">' +
+      '<input class="tvcode" type="text" placeholder="Code" maxlength="7" value="' +
+        esc(codes[tv.ip] || "") + '">' +
+      '<button class="gold small">Send Setup</button>' +
+      '<button class="ghost small">Remove</button>' +
+      '<span class="tvresult"></span>';
+    const [nameIn, ipIn, codeIn] = row.querySelectorAll("input");
+    const [sendBtn, rmBtn] = row.querySelectorAll("button");
+    const result = row.querySelector(".tvresult");
+    nameIn.addEventListener("change", () => { tv.name = nameIn.value; save(); });
+    ipIn.addEventListener("change", () => {
+      delete codes[tv.ip]; tv.ip = ipIn.value.trim(); save();
+    });
+    codeIn.addEventListener("input", () => { codes[tv.ip] = codeIn.value; });
+    rmBtn.addEventListener("click", () => { S.tvs.splice(i, 1); save(); render(); });
+    sendBtn.addEventListener("click", () => pushToTV(tv, codeIn.value, result));
+    el.appendChild(row);
+  });
+}
+
+async function pushToTV(tv, code, resultEl) {
+  resultEl.className = "tvresult"; resultEl.textContent = "Sending…";
+  await save(true);
+  try {
+    const r = await fetch("/api/push", {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ip: tv.ip, code: code || ""})});
+    const j = await r.json();
+    if (j.ok) {
+      resultEl.className = "tvresult ok";
+      // j.note is set when the send's reply was lost but the TV
+      // confirmed it holds the setup — say exactly that.
+      resultEl.textContent = "✓ " + (j.note || ("Setup sent to " + (tv.name || tv.ip) + "."));
+      setStatus(j.note || ("Setup sent to " + (tv.name || tv.ip) + " — the TV should say “Setup received!”"), "ok");
+    } else {
+      resultEl.className = "tvresult err";
+      resultEl.textContent = "✗ " + (j.error || "That didn't work.");
+    }
+  } catch (e) {
+    resultEl.className = "tvresult err";
+    resultEl.textContent = "✗ The setup app stopped answering — close it and open it again.";
+  }
+}
+
+function render() {
+  $("svcXtream").checked = S.service_type !== "m3u";
+  $("svcM3u").checked = S.service_type === "m3u";
+  $("xtreamFields").style.display = S.service_type === "m3u" ? "none" : "block";
+  $("m3uFields").style.display = S.service_type === "m3u" ? "block" : "none";
+  if (document.activeElement !== $("host")) $("host").value = S.host || "";
+  if (document.activeElement !== $("username")) $("username").value = S.username || "";
+  if (document.activeElement !== $("password")) $("password").value = S.password || "";
+  if (document.activeElement !== $("m3uurl")) $("m3uurl").value = S.m3u_url || "";
+  kellyBuilder.renderAll();
+  g247Builder.renderAll();
+  renderTVs();
+  summary();
+}
+
+// --- wiring ---
+$("svcXtream").addEventListener("change", () => { S.service_type = "xtream"; save(); render(); });
+$("svcM3u").addEventListener("change", () => { S.service_type = "m3u"; save(); render(); });
+$("host").addEventListener("input", e => { S.host = e.target.value; save(); });
+$("username").addEventListener("input", e => { S.username = e.target.value; save(); });
+$("password").addEventListener("input", e => { S.password = e.target.value; save(); });
+$("m3uurl").addEventListener("input", e => { S.m3u_url = e.target.value; save(); });
+$("showpw").addEventListener("change", e => { $("password").type = e.target.checked ? "text" : "password"; });
+$("saveBtn").addEventListener("click", async () => {
+  $("saveBtn").disabled = true;
+  const ok = await save(true);
+  $("saveBtn").disabled = false;
+  if (ok) {
+    const t = new Date();
+    $("savedNote").textContent = "Saved ✓ " +
+      t.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
+  } else {
+    $("savedNote").textContent = "";
+    setStatus("That save didn't work — try again.", "err");
+  }
+});
+
+$("loadBtn").addEventListener("click", async () => {
+  setStatus("Loading your channels — big playlists can take a little while…", "ok");
+  $("loadBtn").disabled = true;
+  await save(true);
+  try {
+    const r = await fetch("/api/load", {method: "POST"});
+    const j = await r.json();
+    if (j.ok) {
+      S = j.settings;
+      S.kelly_picks = S.kelly_picks || [];
+      S.guide247_picks = S.guide247_picks || [];
+      render();
+      setStatus((j.summary || ("Loaded " + j.channels + " channels.")) +
+        " Now tick the channels Kelly should see (step 2).", "ok");
+    } else setStatus(j.error || "That didn't work.", "err");
+  } catch (e) { setStatus("The setup app stopped answering — close it and open it again.", "err"); }
+  $("loadBtn").disabled = false;
+});
+
+$("addTvBtn").addEventListener("click", async () => {
+  const name = $("newTvName").value.trim() || "TV";
+  const ip = $("newTvIp").value.trim();
+  const code = $("newTvCode").value;
+  if (!ip) { setStatus("Type the TV's address — it's on the TV's setup screen.", "err"); return; }
+  let tv = S.tvs.find(t => t.ip === ip);
+  if (!tv) { tv = {name, ip}; S.tvs.push(tv); }
+  tv.name = name;
+  codes[ip] = code;
+  await save(true);
+  render();
+  const rows = $("tvList").children;
+  for (const row of rows) {
+    const ipIn = row.querySelector(".tvip");
+    if (ipIn && ipIn.value === ip) {
+      pushToTV(tv, code, row.querySelector(".tvresult"));
+      break;
+    }
+  }
+  $("newTvName").value = ""; $("newTvIp").value = ""; $("newTvCode").value = "";
+});
+
+$("sendAllBtn").addEventListener("click", async () => {
+  if (!S.tvs.length) { setStatus("Add a TV first.", "err"); return; }
+  await save(true);
+  const rows = $("tvList").children;
+  let sent = 0;
+  for (let i = 0; i < S.tvs.length; i++) {
+    const row = rows[i]; if (!row) continue;
+    const before = sent;
+    await new Promise(res => {
+      const result = row.querySelector(".tvresult");
+      pushToTV(S.tvs[i], codes[S.tvs[i].ip] || "", result)
+        .then(() => { if (result.classList.contains("ok")) sent++; res(); });
+    });
+    void before;
+  }
+  setStatus(sent === S.tvs.length
+    ? "Setup sent to all " + sent + " TVs."
+    : "Sent to " + sent + " of " + S.tvs.length + " TVs — the notes under each TV say what happened.",
+    sent === S.tvs.length ? "ok" : "err");
+});
+
+fetch("/api/state").then(r => r.json()).then(j => {
+  S = j;
+  S.catalog = S.catalog || []; S.tvs = S.tvs || [];
+  S.kelly_picks = S.kelly_picks || [];
+  S.guide247_picks = S.guide247_picks || [];
+  render();
+  if (S.catalog.length)
+    setStatus("Welcome back — your last setup is loaded. Change anything you like, then send it to your TVs (step 4).", "ok");
+}).catch(() => setStatus("The setup app didn't answer — close it and open it again.", "err"));
+</script>
+</body>
+</html>

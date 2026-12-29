@@ -1,0 +1,8 @@
+build/
+*.apk
+*.apk.idsig
+*.exe
+*.keystore
+local.properties
+Kelly-Vision-Setup-settings.json
+*-settings.json
